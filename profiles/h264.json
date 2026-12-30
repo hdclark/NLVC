@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "video": {"width": 1920, "height": 1080, "fps": "30000/1001", "codec": "libx264", "pixel_format": "yuv420p", "crf": 22, "preset": "ultrafast", "gop": 60},
+  "audio": {"codec": "aac", "sample_rate": 48000, "channels": 2, "bitrate": "160k"},
+  "container": "mp4",
+  "background": "black",
+  "threads": 2,
+  "filter_threads": 1,
+  "master_gain_db": -3
+}

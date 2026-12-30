@@ -1,0 +1,30 @@
+name: Offline media tests
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install distro FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          ffmpeg -version
+          python3 --version
+      - name: Test synthetic inputs and render pipeline
+        run: python3 -m unittest discover -s tests -v
+      - name: End-to-end standalone script
+        run: sh examples/run_demo.sh "$RUNNER_TEMP/nlvc-demo" profiles/preview.json
+      - name: Agent workflow
+        run: |
+          sh examples/agent_edit.sh "$PWD" "$PWD/profiles/preview.json" "$RUNNER_TEMP/nlvc-demo" "$RUNNER_TEMP/agent.mp4" "$RUNNER_TEMP/agent-work"
+          ffprobe -v error -show_format -show_streams "$RUNNER_TEMP/agent.mp4"

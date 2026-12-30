@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "duration": 6,
+  "assets": {
+    "first": {"path": "first.mkv", "description": "Test pattern and 440 Hz tone"},
+    "second": {"path": "second.mkv", "description": "Second pattern and 660 Hz tone"}
+  },
+  "video_tracks": [
+    {"name": "Base", "clips": [
+      {"asset": "first", "at": 0, "in": 1, "duration": 3},
+      {"asset": "second", "at": 3, "in": 0, "duration": 3}
+    ]},
+    {"name": "Inset", "clips": [
+      {"asset": "second", "at": 1, "in": 1, "duration": 3, "speed": 1.25,
+       "transform": {"x": {"keys": [[0, 0.2], [3, 0.8]], "interpolation": "smooth"},
+         "y": 0.65, "scale": {"keys": [[0, 0.25], [3, 0.45]]},
+         "rotation": {"keys": [[0, -10], [3, 10]]}}, "fade_in": 0.3, "fade_out": 0.5}
+    ]}
+  ],
+  "audio_tracks": [
+    {"name": "Foreground", "clips": [
+      {"asset": "first", "at": 0, "in": 1, "duration": 3, "gain_db": -6, "fade_out": 0.4},
+      {"asset": "second", "at": 3, "duration": 3, "gain_db": -6, "fade_in": 0.4}
+    ]},
+    {"name": "Layer", "gain_db": -12, "clips": [
+      {"asset": "second", "at": 1, "in": 1, "duration": 3, "speed": 1.25,
+       "gain_db": {"keys": [[0, -12], [1, 0], [3, -12]]}}
+    ]}
+  ]
+}

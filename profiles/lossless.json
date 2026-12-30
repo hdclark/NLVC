@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "video": {"width": 1280, "height": 720, "fps": "30000/1001", "codec": "ffv1", "pixel_format": "yuv444p"},
+  "audio": {"codec": "pcm_s16le", "sample_rate": 48000, "channels": 2},
+  "container": "matroska",
+  "background": "black",
+  "threads": 1,
+  "filter_threads": 1,
+  "master_gain_db": -3
+}
