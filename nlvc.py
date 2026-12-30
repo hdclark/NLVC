@@ -125,12 +125,26 @@ def probe(path, ffprobe):
     return json.loads(run([ffprobe, "-v", "error", "-show_streams", "-show_format", "-of", "json", str(path)], True))
 
 
+def parse_filter_names(listing):
+    # FFmpeg 4–7 used three flags (T/S/C); newer releases omit C.
+    # Identify a data row by its media-pad signature, not the flag width.
+    return sorted(set(re.findall(
+        r"^[ \t]*[A-Z.]+[ \t]+([\w-]+)[ \t]+[A-Z|?]+->[A-Z|?]+(?:[ \t]|$)",
+        listing, re.M)))
+
+
 def capabilities(ffmpeg):
     version = run([ffmpeg, "-version"], True).splitlines()[0]
     filters = run([ffmpeg, "-hide_banner", "-filters"], True)
     encoders = run([ffmpeg, "-hide_banner", "-encoders"], True)
+    names = parse_filter_names(filters)
+    if not names:
+        print("nlvc: no filters detected; inspect the raw output of "
+              + shlex.quote(ffmpeg) + " -hide_banner -filters "
+              "(libavfilter may be disabled or the listing format unrecognized)",
+              file=sys.stderr)
     return {"version": version,
-            "filters": sorted(set(re.findall(r"^\s*[TSC.]{3}\s+(\w+)\s+", filters, re.M))),
+            "filters": names,
             "encoders": sorted(set(re.findall(r"^\s*[VAS.][A-Z.]{5}\s+([\w-]+)\s+", encoders, re.M)))}
 
 

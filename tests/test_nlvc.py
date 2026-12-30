@@ -30,6 +30,41 @@ PROFILE = {
 
 
 class Syntax(unittest.TestCase):
+    def test_filter_listing_legacy(self):
+        listing = """Filters:
+  T.. = Timeline support
+  .S. = Slice threading
+  ..C = Command support
+  A = Audio input/output
+ ... trim              V->V       Pick a portion of video.
+ TSC scale             V->V       Scale the input video.
+ ... anullsrc          |->A       Generate silent audio.
+ ... split             V->N       Split video.
+ ... nullsink          V->|       Discard video.
+"""
+        self.assertEqual(nlvc.parse_filter_names(listing),
+                         ["anullsrc", "nullsink", "scale", "split", "trim"])
+
+    def test_filter_listing_new(self):
+        listing = """Filters:
+  T.. = Timeline support
+  .S. = Slice threading
+  N = Dynamic number and/or type of input/output
+  | = Source or sink filter
+  ------
+ .. trim              V->V       Pick a portion of video.
+ TS scale             V->V       Scale the input video.
+ .. anullsrc          |->A       Generate silent audio.
+ .. concat            N->N       Concatenate audio and video.
+ .. nullsink          V->|       Discard video.
+"""
+        self.assertEqual(nlvc.parse_filter_names(listing),
+                         ["anullsrc", "concat", "nullsink", "scale", "trim"])
+
+    def test_filter_listing_disabled(self):
+        self.assertEqual(nlvc.parse_filter_names("No filters available: libavfilter disabled"), [])
+        self.assertEqual(nlvc.parse_filter_names(""), [])
+
     def test_animation(self):
         expr, animated, values = nlvc.animation({"keys":[[0,1],[2,3]],"interpolation":"smooth"}, "scale","t",2)
         self.assertTrue(animated)
